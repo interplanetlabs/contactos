@@ -1,0 +1,84 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile with role and status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Unique user ID from Auth." },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["admin", "cliente"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "name": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "status"]
+    },
+    "ApiKeys": {
+      "title": "API Keys",
+      "description": "Third-party API keys managed by admin for the client.",
+      "type": "object",
+      "properties": {
+        "whatsapp": { "type": "string" },
+        "facebook": { "type": "string" },
+        "instagram": { "type": "string" },
+        "linkedin": { "type": "string" },
+        "gemini": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Contact": {
+      "title": "Contact Metadata",
+      "description": "Metadata for contacts synchronized from Google.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "googleAccountId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "email": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "lastActionAt": { "type": "string", "format": "date-time" },
+        "lastActionType": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName"]
+    },
+    "Usage": {
+      "title": "Usage Metrics",
+      "description": "Tracks daily usage for limits (Gmail, WhatsApp).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "gmailCount": { "type": "number" },
+        "whatsappCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Public and internal details for each user."
+    },
+    "users/{userId}/private/apiKeys": {
+      "schema": "ApiKeys",
+      "description": "Sensitive API keys module."
+    },
+    "users/{userId}/contacts/{contactId}": {
+      "schema": "Contact",
+      "description": "Individual contact metadata."
+    },
+    "users/{userId}/dailyUsage/{date}": {
+      "schema": "Usage",
+      "description": "Daily usage tracker for rate limiting."
+    }
+  }
+}

@@ -1,0 +1,100 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'interplanetlabs@gmail.com' ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Entity Validations ---
+
+    function isValidUser(data) {
+      // Basic keys required for any user
+      let requiredKeys = ['email', 'name', 'role', 'status', 'createdAt', 'updatedAt'];
+      return data.keys().hasAll(requiredKeys) &&
+             data.email is string && data.email.size() > 0 &&
+             data.name is string && data.name.size() > 0 &&
+             data.role in ['admin', 'cliente'] &&
+             data.status in ['active', 'inactive', 'suspended'] &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             (data.keys().hasOnly(requiredKeys.concat(['uid', 'photoURL', 'phone'])));
+    }
+
+    function isValidContact(data, userId) {
+      return data.keys().hasAll(['userId', 'name']) &&
+             data.userId == userId &&
+             data.name is string && data.name.size() <= 256;
+    }
+
+    function isValidUsage(data, userId) {
+      return data.keys().hasAll(['userId', 'date', 'gmailCount', 'whatsappCount']) &&
+             data.userId == userId &&
+             data.gmailCount is number && data.gmailCount >= 0 &&
+             data.whatsappCount is number && data.whatsappCount >= 0;
+    }
+
+    // --- Match Groups ---
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin() || (isSignedIn() && resource.data.email == request.auth.token.email);
+      
+      allow create: if isSignedIn() && (
+        (isOwner(userId) && isValidUser(incoming())) ||
+        (isAdmin() && isValidUser(incoming()))
+      );
+      
+      allow update: if (isOwner(userId) && isValidUser(incoming()) && 
+                        incoming().role == existing().role && 
+                        incoming().status == existing().status) || 
+                    (isAdmin() && isValidUser(incoming()));
+
+      allow delete: if isAdmin();
+      
+      match /private/apiKeys {
+        allow read: if isOwner(userId) || isAdmin();
+        allow write: if isAdmin();
+      }
+
+      match /contacts/{contactId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow write: if (isOwner(userId) || isAdmin()) && isValidId(contactId) && isValidContact(incoming(), userId);
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+
+      match /dailyUsage/{date} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow write: if isOwner(userId) || isAdmin();
+      }
+    }
+  }
+}

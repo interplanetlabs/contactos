@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+@theme {
+  --color-inverse-surface: #2f3033;
+  --color-on-secondary-fixed: #181c20;
+  --color-surface-variant: #e3e2e6;
+  --color-tertiary-fixed: #d8e2ff;
+  --color-secondary-fixed: #dfe3e8;
+  --color-on-tertiary-fixed-variant: #004494;
+  --color-inverse-primary: #adc7ff;
+  --color-on-tertiary-container: #ffffff;
+  --color-surface-container: #efedf1;
+  --color-surface-container-highest: #e3e2e6;
+  --color-error: #ba1a1a;
+  --color-on-secondary-fixed-variant: #43474c;
+  --color-on-surface-variant: #414754;
+  --color-on-primary-container: #ffffff;
+  --color-on-error-container: #93000a;
+  --color-on-primary-fixed: #001a41;
+  --color-surface-tint: #005bc0;
+  --color-on-secondary-container: #5f6368;
+  --color-on-secondary: #ffffff;
+  --color-outline: #727785;
+  --color-primary: #005bbf;
+  --color-surface-bright: #faf9fd;
+  --color-secondary: #5b5f64;
+  --color-surface-container-low: #f4f3f7;
+  --color-surface: #faf9fd;
+  --color-primary-fixed-dim: #adc7ff;
+  --color-on-primary: #ffffff;
+  --color-tertiary: #005ac0;
+  --color-on-primary-fixed-variant: #004493;
+  --color-surface-dim: #dbd9dd;
+  --color-secondary-fixed-dim: #c3c7cc;
+  --color-secondary-container: #dde0e6;
+  --color-primary-container: #1a73e8;
+  --color-on-tertiary-fixed: #001a41;
+  --color-error-container: #ffdad6;
+  --color-surface-container-high: #e9e7eb;
+  --color-on-surface: #1a1b1e;
+  --color-background: #faf9fd;
+  --color-outline-variant: #c1c6d6;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-fixed-dim: #adc6ff;
+  --color-primary-fixed: #d8e2ff;
+  --color-on-background: #1a1b1e;
+  --color-tertiary-container: #2a73e1;
+  --color-inverse-on-surface: #f1f0f4;
+  --color-surface-container-lowest: #ffffff;
+
+  --font-headline: "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-label: "Inter", sans-serif;
+
+  --radius-xl: 0.5rem;
+  --radius-full: 0.75rem;
+}
+
+body {
+  @apply bg-surface text-on-surface antialiased;
+  font-family: var(--font-body);
+}
+
+/* Custom scrollbar to match the design */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #e3e2e6;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c1c6d6;
+}
